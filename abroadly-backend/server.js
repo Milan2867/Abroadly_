@@ -1,63 +1,92 @@
-const express = require('express');
-const dotenv = require('dotenv');
-const cors = require('cors');
-const connectDB = require('./config/db');
+const express = require("express");
+const dotenv = require("dotenv");
+const cors = require("cors");
 
-// Load environment variables from .env file
+const connectDB = require("./config/db");
+
+// Load env variables
 dotenv.config();
 
-// Initialize Express app
+// Initialize app
 const app = express();
 
-// Connect to MongoDB
+// Connect Database
 connectDB();
 
+
 // ============================================
-// Middleware Configuration
+// Middleware
 // ============================================
 
-// Enable CORS (Cross-Origin Resource Sharing)
-app.use(cors({
-  origin: '*', // In production, replace with your frontend URL
-  credentials: true
-}));
+// Enable CORS
+app.use(
+  cors({
+    origin: "*", // In production change to frontend domain
+    credentials: true
+  })
+);
 
-// Body parser middleware (to parse JSON requests)
+// Parse JSON
 app.use(express.json());
+
+// Parse form data
 app.use(express.urlencoded({ extended: true }));
 
-// Request logging middleware (development only)
-if (process.env.NODE_ENV === 'development') {
+
+// Development request logger
+if (process.env.NODE_ENV === "development") {
   app.use((req, res, next) => {
     console.log(`${req.method} ${req.originalUrl}`);
     next();
   });
 }
 
+
+// ============================================
+// Import Routes
+// ============================================
+
+const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
+const universityRoutes = require("./routes/universityRoutes");
+
+
 // ============================================
 // API Routes
 // ============================================
 
-// Health check route
-app.get('/', (req, res) => {
+
+// Health check
+app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
-    message: 'Abroadly API is running successfully! 🚀',
-    version: '1.0.0',
+    message: "Abroadly API is running successfully 🚀",
+    version: "1.0.0",
     endpoints: {
-      auth: '/api/auth',
-      users: '/api/users'
+      auth: "/api/auth",
+      users: "/api/users",
+      universities: "/api/universities"
     }
   });
 });
 
-// Authentication routes
-app.use('/api/auth', require('./routes/authRoutes'));
 
-// User profile routes
-app.use('/api/users', require('./routes/userRoutes'));
+// Authentication APIs
+app.use("/api/auth", authRoutes);
 
-// 404 Handler - Route not found
+
+// User APIs
+app.use("/api/users", userRoutes);
+
+
+// University APIs
+app.use("/api/universities", universityRoutes);
+
+
+// ============================================
+// 404 Route Handler
+// ============================================
+
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -65,30 +94,41 @@ app.use((req, res) => {
   });
 });
 
+
 // ============================================
 // Global Error Handler
 // ============================================
+
 app.use((err, req, res, next) => {
-  console.error('Error:', err.stack);
-  
+
+  console.error("Server Error:", err.stack);
+
   res.status(err.status || 500).json({
     success: false,
-    message: err.message || 'Internal Server Error',
-    error: process.env.NODE_ENV === 'development' ? err : {}
+    message: err.message || "Internal Server Error",
+    error:
+      process.env.NODE_ENV === "development"
+        ? err.stack
+        : "Server error"
   });
+
 });
+
 
 // ============================================
 // Start Server
 // ============================================
+
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-  console.log('========================================');
-  console.log('🚀 Abroadly Backend Server Started');
-  console.log('========================================');
+
+  console.log("========================================");
+  console.log("🚀 Abroadly Backend Server Started");
+  console.log("========================================");
   console.log(`📡 Server running on port: ${PORT}`);
-  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`🌍 Environment: ${process.env.NODE_ENV || "development"}`);
   console.log(`🔗 API URL: http://localhost:${PORT}`);
-  console.log('========================================');
+  console.log("========================================");
+
 });

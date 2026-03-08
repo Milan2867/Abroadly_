@@ -1,206 +1,206 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 /**
  * University Schema for Abroadly Platform
- * Stores university and program information
  */
+
 const universitySchema = new mongoose.Schema({
+
   // Basic Information
   name: {
     type: String,
-    required: [true, 'University name is required'],
+    required: true,
     trim: true,
     unique: true
   },
-  
+
   country: {
     type: String,
-    required: [true, 'Country is required'],
+    required: true,
     trim: true
   },
-  
+
   location: {
-    city: {
-      type: String,
-      trim: true
-    },
-    state: {
-      type: String,
-      trim: true
-    },
+    city: String,
+    state: String,
     zipCode: String
   },
-  
+
   // Rankings
   ranking: {
-    world: {
-      type: Number,
-      min: 1
-    },
-    national: {
-      type: Number,
-      min: 1
-    },
+    world: Number,
+    national: Number,
     qs: Number,
     times: Number
   },
-  
-  // Programs/Courses Offered
-  courses: [{
-    name: {
-      type: String,
-      required: true,
-      trim: true
-    },
-    degree: {
-      type: String,
-      enum: ['Bachelor', 'Master', 'PhD', 'Diploma', 'Certificate'],
-      required: true
-    },
-    department: String,
-    duration: {
-      value: Number,
-      unit: {
+
+  // Programs / Courses
+  courses: [
+    {
+      name: {
         type: String,
-        enum: ['months', 'years'],
-        default: 'years'
-      }
-    },
-    fees: {
-      amount: Number,
-      currency: {
-        type: String,
-        default: 'USD'
+        required: true
       },
-      perYear: {
-        type: Boolean,
-        default: true
-      }
-    },
-    intakeMonths: [{
-      type: String,
-      enum: ['January', 'February', 'March', 'April', 'May', 'June', 
-             'July', 'August', 'September', 'October', 'November', 'December']
-    }],
-    applicationDeadline: String
-  }],
-  
+
+      degree: {
+        type: String,
+        enum: ["Bachelor", "Master", "PhD", "Diploma", "Certificate"]
+      },
+
+      department: String,
+
+      duration: {
+        value: Number,
+        unit: {
+          type: String,
+          enum: ["months", "years"],
+          default: "years"
+        }
+      },
+
+      fees: {
+        amount: Number,
+        currency: {
+          type: String,
+          default: "USD"
+        },
+        perYear: {
+          type: Boolean,
+          default: true
+        }
+      },
+
+      intakeMonths: [
+        {
+          type: String,
+          enum: [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+          ]
+        }
+      ],
+
+      applicationDeadline: String
+    }
+  ],
+
   // Admission Requirements
   requirements: {
-    minGPA: {
-      type: Number,
-      min: 0,
-      max: 4.0
-    },
+    minGPA: Number,
+
     englishTest: {
       type: {
         type: String,
-        enum: ['IELTS', 'TOEFL', 'PTE', 'Duolingo']
+        enum: ["IELTS", "TOEFL", "PTE", "Duolingo"]
       },
       minScore: Number
     },
+
     entranceExam: {
       name: String,
       minScore: Number
     },
+
     workExperience: {
       required: Boolean,
       years: Number
     }
   },
-  
-  // Financial Information
+
+  // Tuition Fees
   tuitionFees: {
     undergraduate: {
       min: Number,
       max: Number,
       currency: String
     },
+
     postgraduate: {
       min: Number,
       max: Number,
       currency: String
     }
   },
-  
+
+  // Living Cost
   livingCost: {
     amount: Number,
     currency: String,
     perMonth: Boolean
   },
-  
-  // Scholarships Available
-  scholarships: [{
-    name: String,
-    amount: Number,
-    eligibility: String,
-    deadline: String
-  }],
-  
+
+  // Scholarships
+  scholarships: [
+    {
+      name: String,
+      amount: Number,
+      eligibility: String,
+      deadline: String
+    }
+  ],
+
   // Campus Facilities
-  facilities: [{
-    type: String,
-    enum: ['Library', 'Sports', 'Hostel', 'Labs', 'Medical', 'Cafeteria', 'Gym', 'WiFi']
-  }],
-  
-  // Contact Information
+  facilities: [
+    {
+      type: String,
+      enum: [
+        "Library",
+        "Sports",
+        "Hostel",
+        "Labs",
+        "Medical",
+        "Cafeteria",
+        "Gym",
+        "WiFi"
+      ]
+    }
+  ],
+
+  // Contact
   contactInfo: {
-    email: {
-      type: String,
-      lowercase: true,
-      trim: true
-    },
-    website: {
-      type: String,
-      trim: true
-    },
+    email: String,
+    website: String,
     phone: String,
     address: String
   },
-  
-  // Additional Information
+
+  // Description
   description: {
     type: String,
     maxlength: 2000
   },
-  
+
   logo: String,
+
   images: [String],
-  
-  // Status
+
   isActive: {
     type: Boolean,
     default: true
   },
-  
+
   verified: {
     type: Boolean,
     default: false
-  },
-  
-  // Timestamps
-  createdAt: {
-    type: Date,
-    default: Date.now
-  },
-  
-  updatedAt: {
-    type: Date,
-    default: Date.now
   }
-}, {
-  timestamps: true
-});
 
-// Indexes for faster search
-universitySchema.index({ name: 'text', country: 'text' });
-universitySchema.index({ country: 1, 'ranking.world': 1 });
-universitySchema.index({ 'courses.name': 'text' });
+}, { timestamps: true });
 
-// Update timestamp before save
-universitySchema.pre('save', function(next) {
-  this.updatedAt = Date.now();
-  next();
-});
 
-module.exports = mongoose.models.University || mongoose.model('University', universitySchema);
+// Indexes (for faster searching)
+universitySchema.index({ name: "text", country: "text" });
+universitySchema.index({ country: 1 });
+universitySchema.index({ "courses.name": "text" });
+
+
+module.exports = mongoose.model("University", universitySchema);

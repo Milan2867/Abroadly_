@@ -1,0 +1,17 @@
+
+<svg width="90" height="90" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+<defs><clipPath id="c"><circle cx="45" cy="45" r="35"/></clipPath></defs>
+<circle cx="45" cy="45" r="35" fill="#fff"/>
+<g clip-path="url(#c)">
+<rect width="90" height="90" fill="#B22234"/>
+<g fill="#fff">
+<rect y="10" width="90" height="6"/>
+<rect y="22" width="90" height="6"/>
+<rect y="34" width="90" height="6"/>
+<rect y="46" width="90" height="6"/>
+<rect y="58" width="90" height="6"/>
+<rect y="70" width="90" height="6"/>
+</g>
+<rect width="40" height="40" fill="#3C3B6E"/>
+</g>
+</svg>

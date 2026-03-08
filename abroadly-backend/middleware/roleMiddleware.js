@@ -1,78 +1,144 @@
 /**
- * Role-Based Access Control Middleware
- * Checks if user has required role to access route
+ * Role-Based Access Control Middleware (RBAC)
+ * Used to restrict routes based on user roles
  */
 
 const checkRole = (...allowedRoles) => {
   return (req, res, next) => {
-    // Check if user exists (added by authMiddleware)
-    if (!req.user) {
-      return res.status(401).json({ 
+
+    try {
+
+      // Check if user is attached to request
+      if (!req.user) {
+        return res.status(401).json({
+          success: false,
+          message: "Unauthorized. Please login first."
+        });
+      }
+
+      const userRole = req.user.role;
+
+      // Check if role is allowed
+      if (!allowedRoles.includes(userRole)) {
+        return res.status(403).json({
+          success: false,
+          message: "Access denied",
+          requiredRoles: allowedRoles,
+          userRole: userRole
+        });
+      }
+
+      // Access granted
+      next();
+
+    } catch (error) {
+
+      console.error("Role Middleware Error:", error);
+
+      res.status(500).json({
         success: false,
-        message: 'Unauthorized. Please login first.' 
+        message: "Role verification failed",
+        error: error.message
       });
+
     }
 
-    // Check if user has required role
-    if (!allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({ 
-        success: false,
-        message: `Access denied. Required role: ${allowedRoles.join(' or ')}. Your role: ${req.user.role}`,
-        requiredRoles: allowedRoles,
-        userRole: req.user.role
-      });
-    }
-
-    // User has correct role, continue
-    next();
   };
 };
 
-/**
- * Middleware to check if user is a student
- */
-const isStudent = (req, res, next) => {
-  return checkRole('student')(req, res, next);
-};
 
 /**
- * Middleware to check if user is an admin
+ * Allow only students
  */
-const isAdmin = (req, res, next) => {
-  return checkRole('admin')(req, res, next);
-};
+const isStudent = checkRole("student");
+
 
 /**
- * Middleware to check if user is a university representative
+ * Allow only admins
  */
-const isUniversity = (req, res, next) => {
-  return checkRole('university')(req, res, next);
-};
+const isAdmin = checkRole("admin");
+
 
 /**
- * Middleware to check if user is admin or university
+ * Allow only university representatives
  */
-const isAdminOrUniversity = (req, res, next) => {
-  return checkRole('admin', 'university')(req, res, next);
-};
+const isUniversity = checkRole("university");
+
 
 /**
- * Middleware to check if user owns the resource
- * Compares req.user._id with req.params.id or req.body.userId
+ * Allow admin OR university
+ */
+const isAdminOrUniversity = checkRole("admin", "university");
+
+
+/**
+ * Resource Ownership Middleware
+ * Allows access if:
+ * - user owns resource
+ * - OR user is admin
  */
 const isOwner = (req, res, next) => {
-  const userId = req.user._id.toString();
-  const resourceUserId = req.params.id || req.body.userId;
 
-  if (userId !== resourceUserId && req.user.role !== 'admin') {
-    return res.status(403).json({ 
+  try {
+
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+
+    const userId = req.user._id.toString();
+    const resourceUserId =
+      req.params.id ||
+      req.body.userId ||
+      req.query.userId;
+
+    // Allow admin
+    if (req.user.role === "admin") {
+      return next();
+    }
+
+    // Check ownership
+    if (userId !== resourceUserId) {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. You can only access your own resources."
+      });
+    }
+
+    next();
+
+  } catch (error) {
+
+    console.error("Ownership Middleware Error:", error);
+
+    res.status(500).json({
       success: false,
-      message: 'Access denied. You can only access your own resources.' 
+      message: "Ownership verification failed",
+      error: error.message
+    });
+
+  }
+
+};
+
+
+/**
+ * Allow any authenticated user
+ */
+const isAuthenticated = (req, res, next) => {
+
+  if (!req.user) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required"
     });
   }
 
   next();
 };
+
 
 module.exports = {
   checkRole,
@@ -80,5 +146,6 @@ module.exports = {
   isAdmin,
   isUniversity,
   isAdminOrUniversity,
-  isOwner
+  isOwner,
+  isAuthenticated
 };
